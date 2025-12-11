@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Almoosa College of Health Sciences - Emergency Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* 🚀 Innovative Tech UI Style */
+    :root {
+      --primary-color: #00b894; /* Bright Mint Green */
+      --primary-dark: #00897b;
+      --secondary-color: #55efc4;
+      --background-light: #f4f6f9; /* Light Tech Background */
+      --text-dark: #2d3436;
+      --shadow-primary: 0 8px 25px rgba(0, 184, 148, 0.15);
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--background-light); 
+      color: var(--text-dark);
+      margin: 0;
+      padding: 30px 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    
+    .card {
+      width: 100%;
+      max-width: 900px; /* Slightly wider */
+      background: #ffffff;
+      border-radius: 20px; 
+      box-shadow: var(--shadow-primary); 
+      padding: 40px; 
+      box-sizing: border-box;
+      border: 1px solid #e0e0e0;
+    }
+
+    /* 🏥 Medical Header and Logos */
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--secondary-color);
+    }
+    header img {
+      height: 60px; 
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 5px 0 5px;
+      font-size: 28px; 
+      color: var(--primary-dark); 
+      font-weight: 800;
+    }
+    p.lead {
+      margin: 0;
+      color: #636e72;
+      font-size: 18px;
+      font-weight: 700; 
+      letter-spacing: 0.5px;
+    }
+
+    /* Modern Progress Bar */
+    .progress-bar-container {
+      width: 100%;
+      background-color: #dfe6e9;
+      border-radius: 10px;
+      height: 12px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #00d2d3, var(--primary-color));
+      border-radius: 10px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth motion */
+      position: relative;
+    }
+    
+    /* Question */
+    .question {
+      font-size: 24px; 
+      margin: 25px 0 20px;
+      color: var(--text-dark);
+      font-weight: 800;
+      border-left: 4px solid var(--primary-color); /* Changed to LTR */ 
+      padding-left: 15px; /* Changed to LTR */
+      position: relative;
+    }
+    .question::before {
+      content: '\f0f8'; /* First Aid Icon */
+      font-family: 'Font Awesome 5 Free';
+      font-weight: 900;
+      color: var(--primary-color);
+      margin-right: 10px; /* Changed to LTR */
+    }
+
+    /* Innovative Answer Options (Cards) */
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px; 
+      margin-bottom: 25px;
+    }
+    .opt {
+      background: #fcfcfc; 
+      padding: 15px 20px; 
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid #ced6e0; 
+      transition: all 0.2s ease-out;
+      font-size: 17px;
+      color: var(--text-dark);
+      font-weight: 700;
+      position: relative;
+    }
+    .opt:hover {
+      background: #e9fdf7; 
+      border-color: var(--primary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 184, 148, 0.1);
+    }
+    /* Interactive Icons */
+    .opt::before {
+        content: '\f10c'; /* Empty Circle */
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        margin-right: 10px; /* Changed to LTR */
+        color: #b2bec3;
+    }
+
+    /* 🟢 Correct Answer State */
+    .opt.correct {
+        background-color: #e6fffa; 
+        border: 2px solid var(--primary-dark);
+        color: var(--primary-dark);
+    }
+    .opt.correct::before {
+        content: '\f058'; /* Checkmark Circle */
+        color: var(--primary-dark);
+    }
+    
+    /* 🔴 Incorrect Answer State */
+    .opt.incorrect {
+        background-color: #ffe6e6; 
+        border: 2px solid #ff7675;
+        color: #d63031;
+    }
+    .opt.incorrect::before {
+        content: '\f057'; /* X Circle */
+        color: #ff7675;
+    }
+
+    /* 🟢 Current Selection State */
+    .opt.selected {
+      border: 2px solid var(--primary-color); 
+      background: #e6fffa;
+    }
+    .opt.selected::before {
+        content: '\f111'; /* Solid Circle */
+        color: var(--primary-color);
+    }
+
+    /* Feedback */
+    .feedback {
+        margin-top: 15px;
+        padding: 20px;
+        border-radius: 12px;
+        font-size: 16px;
+        line-height: 1.7;
+        font-weight: 600;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border-left: 6px solid; /* Changed to LTR */
+    }
+    .feedback.correct {
+        background-color: #f1f8e9;
+        color: #2e7d32;
+        border-color: var(--primary-color);
+    }
+    .feedback.incorrect {
+        background-color: #fff8f5;
+        color: #c62828;
+        border-color: #ff7675;
+    }
+
+    /* Modern Buttons */
+    .controls {
+      display: flex;
+      justify-content: space-between; /* Buttons on opposite sides */
+      gap: 15px; 
+      flex-wrap: wrap;
+      margin-top: 35px;
+    }
+    button {
+      padding: 12px 25px; 
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      transition: all 0.3s ease-in-out;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .btn-primary {
+      background: var(--primary-color); 
+      color: white;
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+    }
+    .btn-muted {
+      background: #dfe6e9;
+      color: #636e72;
+    }
+    .btn-muted:hover {
+        background: #ced6e0;
+    }
+    .status {
+      margin-top: 5px;
+      color: #636e72;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    /* 💻 Footer and New Support Section */
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #999;
+      font-size: 13px;
+      padding-top: 20px;
+      border-top: 1px dashed #ced6e0; 
+    }
+    
+    .metadata-group {
+        margin-top: 10px;
+        display: block;
+        line-height: 1.8;
+    }
+    .metadata-group strong {
+        font-size: 14px;
+        font-weight: 800;
+        color: #444;
+        display: block;
+        margin-bottom: 5px;
+    }
+    .metadata-group i {
+        margin-right: 5px; /* Changed to LTR */
+    }
+    
+    .bilingual-title {
+        color: #444;
+    }
+    
+    .developers i {
+        color: var(--primary-dark);
+    }
+    .supported-by i {
+        color: #ff7675; 
+    }
+    .metadata-group span {
+        font-weight: 700;
+        color: #636e72;
+        margin: 0 3px;
+    }
+
+  </style>
+</head>
+
+<body>
+<div class="card" role="main">
+
+  <header>
+    <img src="almoosa_logo.jpg" alt="Almoosa College of Health Sciences Logo">
+    <h1>Advanced Emergency Simulator</h1>
+    <p class="lead"><i class="fas fa-heartbeat" style="color: #ff7675;"></i> First Aid and CPR Test</p>
+  </header>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div id="quiz-area"></div>
+  <div id="feedback-area" class="feedback"></div> 
+  <div class="status" id="status"></div>
+  
+  <div class="controls">
+    <div style="display: flex; gap: 10px;">
+        <button id="restart" class="btn-muted"><i class="fas fa-redo-alt"></i> Restart</button>
+        <button id="prev" class="btn-muted"><i class="fas fa-arrow-left"></i> Previous</button>
+    </div>
+    <button id="next" class="btn-primary">Next <i class="fas fa-arrow-right"></i></button>
+  </div>
+
+  <footer>
+    Provided for health education — not a substitute for certified training.
+    
+    <div class="metadata-group developers">
+        <strong class="bilingual-title"><i class="fas fa-code"></i> المبرمجون / Developers:</strong>
+        <span>Jassem Mohammed Al-Snaiher</span>, 
+        <span>Ali Anwar Al-Asmakh</span>, 
+        <span>Hussein Baqer Al-Habdan</span>
+    </div>
+
+    <div class="metadata-group supported-by">
+        <strong class="bilingual-title"><i class="fas fa-hands-helping"></i> بدعم من / Supported by:</strong>
+        <span>Dr. Halima Khader</span>,
+        <span>Ms. Shawq Al-Khaldi</span>
+    </div>
+
+    <div class="metadata-group thanks" style="margin-top: 5px;">
+        <strong style="color: #636e72; font-size: 13px; font-weight: 700;"><i class="fas fa-thumbs-up" style="color: #00b894;"></i> Thank you:</strong>
+        <span style="display: block;">A. Omaima Almoosa (أ. أميمة الموسى)</span>
+    </div>
+    </footer>
+</div>
+
+<script>
+  // 📚 List of 20 Questions (Translated)
+  const QUESTIONS = [
+    {
+        q: "What is the globally accepted abbreviation for Cardiopulmonary Resuscitation?",
+        opts: ["AED", "BLS", "CPR", "DNR"],
+        a: 2,
+        feedback: "CPR is Cardiopulmonary Resuscitation, which is a fundamental and direct life-saving procedure."
+    },
+    {
+        q: "Scenario: An adult has fallen unconscious in a safe area. What is the first step you should take?",
+        opts: ["Conduct a quick check for consciousness and response", "Call the ambulance (997)", "Start chest compressions", "Give two rescue breaths"],
+        a: 0,
+        feedback: "The priority is to assess the patient's condition and determine if they are responsive before calling for help."
+    },
+    {
+        q: "What is the correct rate of chest compressions per minute for an adult?",
+        opts: ["60-80 compressions", "90-100 compressions", "100-120 compressions", "120-140 compressions"],
+        a: 2,
+        feedback: "The ideal rate is 100 to 120 compressions per minute, which ensures adequate blood flow."
+    },
+    {
+        q: "Which of these symptoms indicates an imminent heart attack?",
+        opts: ["Sharp pain in the foot", "Discomfort or pressure in the chest extending to the arm and jaw", "Frequent coughing", "Sudden and severe headache"],
+        a: 1,
+        feedback: "Chest pain or discomfort that radiates to the arm and jaw is a classic symptom of a heart attack."
+    },
+    {
+        q: "What is the ideal depth for chest compressions when performing CPR on an adult?",
+        opts: ["1-2 cm", "2-3 cm", "5-6 cm", "8-10 cm"],
+        a: 2,
+        feedback: "A depth of 5 to 6 cm is essential to ensure effective blood pumping."
+    },
+    {
+        q: "What is the best procedure for dealing with a conscious adult who is choking (partial obstruction) and cannot cough effectively?",
+        opts: ["Immediately give them water", "Apply the Heimlich maneuver", "Forcefully hit them on the back 5 times", "Insert your finger into the victim's throat to remove the object"],
+        a: 1,
+        feedback: "The Heimlich maneuver (abdominal thrusts) is the most effective way to clear an obstruction in conscious adults."
+    },
+    {
+        q: "When should you stop using an AED (Automated External Defibrillator)?",
+        opts: ["After the first electric shock", "After 5 minutes of use", "When the victim regains consciousness or specialized help arrives", "Never stop"],
+        a: 2,
+        feedback: "You should continue resuscitation and use the AED as directed by the device until emergency services arrive."
+    },
+    {
+        q: "What is the correct initial procedure for dealing with severe external bleeding from a wound on the forearm?",
+        opts: ["Thoroughly wash the wound with cold water", "Apply direct and continuous pressure to the wound", "Apply ice packs to the wound", "Only elevate the forearm above heart level"],
+        a: 1,
+        feedback: "Direct and continuous pressure is the most important step in controlling severe bleeding."
+    },
+    {
+        q: "In case of suspected neck or spinal fracture, what is the most important action?",
+        opts: ["Move the victim and adjust their position", "Immobilize the head and neck and prevent any movement", "Force the victim to stand up", " تدليك المنطقة لتخفيف الألم"],
+        a: 1,
+        feedback: "Immobilizing the neck and head is crucial to prevent permanent spinal cord injuries."
+    },
+    {
+        q: "What is the recommended compression-to-breath ratio (CPR) for adults?",
+        opts: ["15:2", "30:2", "5:1", "60:1"],
+        a: 1,
+        feedback: "The standard ratio for adults is 30 compressions followed by 2 rescue breaths."
+    },
+    {
+        q: "What is the essential rule to consider before touching a victim of electric shock?",
+        opts: ["Check if they are breathing", "Immediately pull them away from the electricity source", "Turn off the electrical source or move the wire away from them with a non-conductive object", "Call out to them loudly"],
+        a: 2,
+        feedback: "Your safety first. The electrical source must be disconnected before interacting with the victim to avoid danger."
+    },
+    {
+        q: "What is the duration for cooling a burn with cool running water?",
+        opts: ["30 seconds", "1 minute", "10-20 minutes", "Until the pain subsides"],
+        a: 2,
+        feedback: "Cooling the burn with cool running water for 10-20 minutes reduces tissue damage."
+    },
+    {
+        q: "What should be done if a foreign object (like a knife) is embedded in the hand?",
+        opts: ["Pull it out quickly", "Cover and stabilize it in place", "Move the hand to check the depth of entry", "Press on it hard to push it out"],
+        a: 1,
+        feedback: "Stabilizing the foreign object prevents further internal damage until medical help arrives."
+    },
+    {
+        q: "What are the signs of a Stroke?",
+        opts: ["Chest pain and shortness of breath", "Headache only", "Face drooping, arm weakness, or sudden difficulty speaking", "Mild dizziness and nausea"],
+        a: 2,
+        feedback: "The 'FAST' test (Face, Arm, Speech, Time) is used to recognize the signs of a stroke."
+    },
+    {
+        q: "What is the best action if an unconscious victim vomits during resuscitation?",
+        opts: ["Continue compressions without stopping", "Stop resuscitation and wait", "Turn the victim onto their side (recovery position), clear their mouth, then return to resuscitation", "Give them water to rinse their mouth"],
+        a: 2,
+        feedback: "The airway must be cleared immediately to prevent aspiration, then resuscitation should be resumed."
+    },
+    {
+        q: "What is the 'Recovery Position'?",
+        opts: ["Placing the victim lying flat on their back", "Placing the victim lying flat on their stomach", "Placing the victim on their side with the head tilted slightly back", "Placing the victim sitting up with their feet raised"],
+        a: 2,
+        feedback: "The recovery position is used for an unconscious victim who is breathing normally, to prevent the airway from being blocked by the tongue or vomit."
+    },
+    {
+        q: "What is the maximum time allowed to assess breathing and pulse before starting CPR?",
+        opts: ["One second", "10 seconds", "30 seconds", "One minute"],
+        a: 1,
+        feedback: "Assessing breathing and responsiveness should not exceed 10 seconds to avoid delaying the start of resuscitation."
+    },
+    {
+        q: "What is the first piece of information you should provide to paramedics when calling emergency services?",
+        opts: ["Your name and phone number", "The victim's medical information", "The exact location of the incident and type of injury", "Ask about the expected arrival time"],
+        a: 2,
+        feedback: "Providing the exact location and nature of the situation allows help to arrive as quickly as possible."
+    },
+    {
+        q: "What is the most appropriate action for dealing with low blood sugar (Hypoglycemia) in a conscious person?",
+        opts: ["Give them insulin", "Give them a sugary drink or a fast-absorbing sweet", "Force them to sleep", "Give them water only"],
+        a: 1,
+        feedback: "Fast-absorbing sugary substances are the quickest way to raise blood sugar levels."
+    },
+    {
+        q: "What is the importance of High-Quality Compressions in CPR?",
+        opts: ["They make resuscitation easier for the rescuer", "They increase the victim's chances of survival", "They reduce the likelihood of medical help arriving", "They do not affect blood flow to the brain"],
+        a: 1,
+        feedback: "Strong, deep, and fast compressions are the most important factor in increasing the victim's chances of survival."
+    }
+  ];
+
+  let index = 0;
+  let selections = new Array(QUESTIONS.length).fill(null);
+  let correctAnswers = new Array(QUESTIONS.length).fill(false); 
+
+  const quizArea = document.getElementById('quiz-area');
+  const statusEl = document.getElementById('status');
+  const nextBtn = document.getElementById('next');
+  const prevBtn = document.getElementById('prev');
+  const restartBtn = document.getElementById('restart');
+  const progressBar = document.getElementById('progressBar');
+  const feedbackArea = document.getElementById('feedback-area');
+
+  function updateProgressBar() {
+    const progress = (index / QUESTIONS.length) * 100;
+    progressBar.style.width = `${progress}%`;
+  }
+
+  function renderQuestion(i) {
+    const item = QUESTIONS[i];
+    quizArea.innerHTML = '';
+    feedbackArea.style.display = 'none'; 
+    feedbackArea.className = 'feedback'; 
+
+    const qEl = document.createElement('div');
+    qEl.className = 'question';
+    qEl.innerText = (i + 1) + ". " + item.q;
+    quizArea.appendChild(qEl);
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+
+    item.opts.forEach((text, idx) => {
+      const btn = document.createElement('div');
+      btn.className = 'opt';
+      btn.innerText = text;
+
+      if (selections[i] === idx) {
+        btn.classList.add('selected');
+      }
+
+      btn.onclick = () => {
+        if (feedbackArea.style.display === 'block' && selections[i] !== null) {
+            return;
+        }
+
+        selections[i] = idx;
+        opts.querySelectorAll('.opt').forEach(el => el.classList.remove('selected'));
+        btn.classList.add('selected');
+        updateStatus();
+        displayFeedback(i); 
+      };
+      opts.appendChild(btn);
+    });
+
+    quizArea.appendChild(opts);
+    updateStatus();
+    
+    prevBtn.disabled = (index === 0);
+    // Note: The original Arabic used LTR arrow in a RTL context, I'm reversing it here for LTR.
+    nextBtn.innerHTML = (index === QUESTIONS.length - 1) ? 'Finish Test <i class="fas fa-check"></i>' : 'Next <i class="fas fa-arrow-right"></i>';
+    restartBtn.style.display = 'block';
+
+    if (selections[i] !== null) {
+        displayFeedback(i);
+    }
+    updateProgressBar();
+  }
+
+  function displayFeedback(questionIndex) {
+    const item = QUESTIONS[questionIndex];
+    const selectedOption = selections[questionIndex];
+    const optionsDivs = quizArea.querySelectorAll('.opt');
+
+    optionsDivs.forEach(el => {
+        el.classList.remove('correct', 'incorrect', 'selected');
+    });
+
+    optionsDivs.forEach((el, idx) => {
+        if (idx === item.a) {
+            el.classList.add('correct'); 
+        }
+        if (idx === selectedOption) {
+             if (idx !== item.a) {
+                el.classList.add('incorrect'); 
+             } else {
+                el.classList.add('correct');
+             }
+        }
+        el.style.pointerEvents = 'none'; 
+    });
+
+    feedbackArea.style.display = 'block';
+    if (selectedOption === item.a) {
+      feedbackArea.className = 'feedback correct';
+      feedbackArea.innerHTML = `✅ **Correct!** ${item.feedback}`;
+      correctAnswers[questionIndex] = true;
+    } else {
+      feedbackArea.className = 'feedback incorrect';
+      feedbackArea.innerHTML = `❌ **Incorrect.** The correct answer is: "${item.opts[item.a]}". **Explanation:** ${item.feedback}`;
+      correctAnswers[questionIndex] = false;
+    }
+  }
+
+
+  function updateStatus() {
+    const answered = selections.filter(s => s !== null).length;
+    statusEl.innerText = `Question ${index + 1} of ${QUESTIONS.length} | Answered: ${answered}`;
+  }
+
+  nextBtn.onclick = () => {
+    if (selections[index] === null && index < QUESTIONS.length) {
+        alert("Please answer the current question before proceeding.");
+        return;
+    }
+    
+    const optionsDivs = quizArea.querySelectorAll('.opt');
+    optionsDivs.forEach(el => el.style.pointerEvents = 'auto');
+
+    if (index < QUESTIONS.length - 1) {
+      index++;
+      renderQuestion(index);
+    } else {
+      showResult();
+    }
+  };
+
+  prevBtn.onclick = () => {
+    const optionsDivs = quizArea.querySelectorAll('.opt');
+    optionsDivs.forEach(el => el.style.pointerEvents = 'auto');
+
+    if (index > 0) {
+      index--;
+      renderQuestion(index);
+    }
+  };
+
+  restartBtn.onclick = () => {
+    selections = new Array(QUESTIONS.length).fill(null);
+    correctAnswers = new Array(QUESTIONS.length).fill(false);
+    index = 0;
+    document.querySelector('.controls').style.display = 'flex'; 
+    renderQuestion(index);
+  };
+
+  function showResult() {
+    document.querySelector('.controls').style.display = 'none'; 
+    feedbackArea.style.display = 'none'; 
+
+    let score = correctAnswers.filter(Boolean).length; 
+    const pct = Math.round((score / QUESTIONS.length) * 100);
+
+    quizArea.innerHTML = `
+      <div class="result" style="border-left: 6px solid var(--primary-color);"> <h2 style="color:var(--primary-dark); margin-top:0;"><i class="fas fa-trophy"></i> Final Test Result</h2>
+        <p style="font-size:18px;">Total Questions: ${QUESTIONS.length}</p>
+        <div style="font-size:38px; margin: 15px 0; font-weight:800; color:var(--primary-color);"> ${score} / ${QUESTIONS.length} </div>
+        <p style="font-size:18px; font-weight:700;">
+            ${pct >= 80 ? '🌟 Congratulations! Very advanced level in first aid.' : pct >= 60 ? '👍 Very good! You have a strong knowledge base.' : '📚 Needs intensive material review.'}<br>
+            Achievement Rate: **${pct}%**
+        </p>
+      </div>
+      <hr style="margin:25px 0; border-color:#d0d0d0;">
+      <div style="margin-top:10px;font-size:15px;color:#333">
+        <p><strong><i class="fas fa-list-ul"></i> Review Answers:</strong></p>
+        <ol>${QUESTIONS.map((q, i) => `
+          <li style="margin-bottom:12px; padding-left: 5px; border-left: 3px solid ${selections[i] === q.a ? '#4caf50' : '#ff7675'};"> ${q.q}<br>
+            <small style="display:block; margin-top: 5px; color:#636e72;">
+              <span style="color:#1b5e20;">Correct: <strong>${q.opts[q.a]}</strong></span>
+              ${selections[i] !== null ? ` — Your answer: <strong>${q.opts[selections[i]]}</strong> ${selections[i] === q.a ? '✅' : '❌'}` : ' — Not answered'}<br>
+            </small>
+          </li>`).join('')}
+        </ol>
+      </div>
+    `;
+    statusEl.innerText = `Final Result: ${pct}%`;
+    progressBar.style.width = '100%'; 
+    restartBtn.style.display = 'block';
+  }
+
+  // Start Test
+  renderQuestion(index);
+</script>
+
+</body>
+</html>
